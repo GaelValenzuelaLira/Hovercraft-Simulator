@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Simulador de aerodeslizador</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container" aria-label="Escena 3D del simulador de aerodeslizador"></div>
+
+    <!-- Selector de Idioma estilo Cupertino (ES / EN) siempre accesible -->
+    <div id="lang-switcher" class="glass-panel lang-switcher" role="group" aria-label="Selector de idioma">
+      <button type="button" class="lang-option" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <!-- HUD Principal (Cupertino Dark Mode) -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <!-- Fila Superior -->
+      <header class="hud-top">
+        <!-- Puntos y Récord -->
+        <section class="glass-panel metrics-panel" aria-label="Puntaje y récord">
+          <div class="metric-item">
+            <span class="metric-label" data-i18n="scoreLabel">Puntos</span>
+            <span id="hud-score" class="metric-value tabular">0</span>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-label" data-i18n="recordLabel">Récord</span>
+            <span id="hud-highscore" class="metric-value metric-muted tabular">0</span>
+          </div>
+        </section>
+
+        <!-- Temporizador Central -->
+        <section class="timer-wrapper" aria-label="Tiempo restante">
+          <div id="hud-timer-panel" class="glass-panel timer-panel">
+            <svg class="icon icon-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 1.5"></path>
+              <path d="M9.5 2h5"></path>
+            </svg>
+            <span id="hud-timer" class="timer-value tabular">01:30</span>
+          </div>
+          <div id="hud-time-bonus" class="time-bonus-toast" aria-hidden="true">+10s</div>
+        </section>
+
+        <!-- Controles Utilitarios (Mando, Cámara, Audio) -->
+        <section class="utility-cluster" aria-label="Controles rápidos">
+          <div id="hud-gamepad-pill" class="glass-panel status-pill" title="Estado del mando de Xbox">
+            <span class="status-dot" aria-hidden="true"></span>
+            <svg class="icon icon-gamepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+              <path d="M6 12h4"></path>
+              <path d="M8 10v4"></path>
+              <circle cx="15.5" cy="11" r="0.9" fill="currentColor"></circle>
+              <circle cx="17.8" cy="13" r="0.9" fill="currentColor"></circle>
+            </svg>
+            <span id="hud-gamepad-text" class="pill-label">Desconectado</span>
+          </div>
+
+          <button id="btn-camera" class="glass-panel glass-button" type="button" title="Cambiar cámara (V o botón Y)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z"></path>
+              <rect x="1" y="5" width="15" height="14" rx="2.5"></rect>
+            </svg>
+            <span id="hud-camera-label" class="pill-label">Vista 3D</span>
+            <span class="kbd-hint">V / Y</span>
+          </button>
+
+          <button id="btn-mute" class="glass-panel glass-button icon-only" type="button" aria-label="Silenciar o activar audio" title="Silenciar / Activar audio (M)">
+            <svg id="icon-audio-on" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-audio-off" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </section>
+      </header>
+
+      <!-- Notificaciones Flotantes Discretas -->
+      <div id="hud-feed" class="hud-feed" aria-hidden="true"></div>
+
+      <!-- Fila Inferior: Integridad y Velocímetro -->
+      <footer class="hud-bottom">
+        <!-- Barra discreta de integridad estilo Cupertino -->
+        <section id="hud-integrity-panel" class="glass-panel integrity-panel" aria-label="Integridad del aerodeslizador">
+          <div class="integrity-header">
+            <span class="integrity-label" data-i18n="integrityLabel">Integridad</span>
+            <span id="hud-integrity-value" class="integrity-value tabular">100%</span>
+          </div>
+          <div class="integrity-bar-track" aria-hidden="true">
+            <div id="hud-integrity-bar" class="integrity-bar-fill"></div>
+          </div>
+        </section>
+
+        <!-- Velocímetro -->
+        <section class="glass-panel speed-panel" aria-label="Velocímetro">
+          <div class="speed-header">
+            <div class="speed-readout">
+              <span id="hud-speed" class="speed-number tabular">0</span>
+              <span class="speed-unit">km/h</span>
+            </div>
+            <div class="state-badges">
+              <span id="badge-turbo" class="state-badge badge-blue" data-i18n="badgeTurbo">TURBO</span>
+              <span id="badge-drift" class="state-badge badge-silver" data-i18n="badgeDrift">DERRAPE</span>
+              <span id="badge-air" class="state-badge badge-amber" data-i18n="badgeAir">SALTO</span>
+              <span id="badge-current" class="state-badge badge-subtle" data-i18n="badgeCurrent">CORRIENTE</span>
+            </div>
+          </div>
+          <div class="speed-bar-track" aria-hidden="true">
+            <div id="hud-speed-bar" class="speed-bar-fill"></div>
+          </div>
+        </section>
+      </footer>
+    </div>
+
+    <!-- Pantalla de Título Viva (sin oscurecer el mundo 3D ni mostrar menú de controles) -->
+    <div id="start-overlay" class="title-overlay" role="region" aria-label="Pantalla de inicio">
+      <h1 id="start-title" class="standby-title" data-i18n="standbyTitle">Simulador de aerodeslizador</h1>
+      <button id="btn-start" class="play-button" type="button">
+        <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l10.5-6.5L8 5.5z"></path>
+        </svg>
+        <span data-i18n="playButton">Play</span>
+      </button>
+    </div>
+
+    <!-- Modal de Fin de Partida (Game Over) -->
+    <div id="gameover-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-card modal-card-compact">
+        <div class="gameover-header">
+          <div id="gameover-eyebrow" class="modal-eyebrow">Sesión Finalizada</div>
+          <span id="gameover-new-record" class="new-record-pill hidden" data-i18n="newRecord">Nuevo Récord</span>
+        </div>
+        <h2 id="gameover-title" class="modal-title">Tiempo Agotado</h2>
+        <p id="gameover-reason" class="gameover-reason hidden"></p>
+
+        <div class="gameover-scores">
+          <div class="score-box score-box-primary">
+            <span class="score-box-label" data-i18n="finalScore">Puntaje Final</span>
+            <span id="gameover-score" class="score-box-value tabular">0</span>
+          </div>
+          <div class="score-box">
+            <span class="score-box-label" data-i18n="highScore">Récord Máximo</span>
+            <span id="gameover-highscore" class="score-box-value score-box-muted tabular">0</span>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-cell">
+            <span class="stat-label" data-i18n="statDistance">Distancia</span>
+            <span id="stat-distance" class="stat-value tabular">0 m</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label" data-i18n="statTopSpeed">Vel. Máxima</span>
+            <span id="stat-topspeed" class="stat-value tabular">0 km/h</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label" data-i18n="statTargets">Objetivos</span>
+            <span id="stat-targets" class="stat-value tabular">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-restart" class="primary-button" type="button">
+            <span data-i18n="restartButton">Reiniciar Partida</span>
+            <span class="button-shortcut">Enter / A</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

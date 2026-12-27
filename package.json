@@ -1,0 +1,18 @@
+{
+  "name": "simulador-aerodeslizador",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador web 3D de manejo de aerodeslizador con Three.js y estética Cupertino Dark Mode",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
