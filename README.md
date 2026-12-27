@@ -55,13 +55,13 @@ Each run begins with **01:30** on the countdown timer and **100% hull integrity*
 * **No Reverse Gear (Realistic Constraint):** Holding **Brake** smoothly reduces speed down to `0 km/h` and **never** drives backward, mirroring the real hovercraft's propulsion behavior.
 * **Hull Integrity & Engine Smoke:** Hitting rocks, buoys, or riverbanks reduces integrity (with a ~0.5s grace cooldown per impact). Once damage reaches **50%**, dark smoke begins billowing from the rear turbine and thickens as damage worsens. Reaching `0%` integrity ends the run.
 * **Switchable Cameras (`V` / `Y`):** Smoothly blend at any moment between **3D View** (elevated chase view with dynamic turbo FOV) and **Top-Down View** (overhead look-ahead perspective).
-* **Automatic Language Detection (`ES / EN`):** Automatically detects whether your PC/browser is set to Spanish or English on startup, with a live top-right **`ES | EN`** toggle that updates the entire UI instantly.
+* **Automatic Language Detection (`ES / EN`):** Automatically detects whether your PC/browser is set to Spanish or English on startup, with a live **`ES / EN`** toggle available on the title and Game Over screens.
 
 ---
 
 ## Controls
 
-Keyboard and Xbox controller work **simultaneously** — you can plug in an Xbox controller at any time and the HUD status pill updates in real time.
+Keyboard and Xbox controller work **simultaneously** — plug in an Xbox controller via USB or Bluetooth at any time and press any button to drive with analog triggers and stick steering.
 
 | Action | Keyboard | Xbox Controller |
 | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ This project is built with modern browser standards and a lightweight, zero-fram
 | **[Three.js](https://threejs.org/) (WebGL)** | Real-time 3D scene rendering, procedural 3D hovercraft construction, ACES Filmic tone mapping, soft dynamic shadows, and `InstancedMesh` rendering for high FPS. |
 | **Custom GLSL Shaders** | Powers the animated reflective sunset water surface (with multi-octave ripples, Fresnel reflections, and V-wake foam), the gradient sunset sky dome with a visible sun disc, and GPU vertex-animated wind waves bending trees, shrubs, and hillside grass. |
 | **[Vite](https://vitejs.dev/)** | Ultra-fast development server with Hot Module Replacement (HMR) and optimized ES2020 production bundling. |
-| **HTML5 & CSS3** | Translucent dark-mode HUD (`backdrop-filter: blur`), tabular numeric telemetry readouts, responsive layout, and clean modal sheets with zero external CSS libraries. |
+| **HTML5 & CSS3** | Minimalist open-air HUD with crisp tabular telemetry, hairline dividers, warm sunset-matched accents, and responsive layouts with zero external CSS libraries. |
 | **Web Audio API** | 100% procedural audio synthesizer generating engine/turbine RPM harmonics, water glide, drift spray, turbo/ramp launches, water splashes, pickups, collisions, and damage alerts — no external `.mp3`/`.wav` assets required. |
 | **Gamepad API** | Native browser polling and event handling for Xbox controllers, supporting analog trigger curves, stick deadzones, and live connect/disconnect status detection. |
 | **Web Storage API (`localStorage`)** | Persists your all-time high score and preferred UI language (`ES` or `EN`) locally in the browser. |
@@ -197,8 +197,8 @@ Vite will print a local URL in the terminal, usually:
 ### 6. Open and Play
 
 1. Open **`http://localhost:5173/`** in any modern browser (Chrome, Edge, Firefox, or Safari).
-2. *(Optional)* Connect an **Xbox controller** via USB or Bluetooth and press any button so the browser detects it (the top-right HUD pill updates live when connected).
-3. *(Optional)* Switch between **ES** and **EN** anytime in the top-right corner (the simulator auto-detects your PC language on first launch).
+2. *(Optional)* Connect an **Xbox controller** via USB or Bluetooth and press any button so the browser activates it.
+3. *(Optional)* Switch between **ES** and **EN** on the title or Game Over screen (the simulator auto-detects your PC language on first launch).
 4. Click **Play** (or press `Enter` on keyboard / `A` on the Xbox controller) to start!
 
 To stop the local server at any time, return to the terminal and press `Ctrl + C`.

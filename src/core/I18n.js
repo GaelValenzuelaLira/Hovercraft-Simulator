@@ -21,10 +21,6 @@ const TRANSLATIONS = {
     recordLabel: 'Récord',
     integrityLabel: 'Integridad',
 
-    gamepadConnected: 'Mando Xbox',
-    gamepadDisconnected: 'Desconectado',
-    gamepadTitle: 'Estado del mando de Xbox',
-
     camera3D: 'Vista 3D',
     cameraTopDown: 'Cenital',
     cameraTitle: 'Cambiar cámara (V o botón Y)',
@@ -66,10 +62,6 @@ const TRANSLATIONS = {
     scoreLabel: 'Score',
     recordLabel: 'Best',
     integrityLabel: 'Integrity',
-
-    gamepadConnected: 'Xbox Pad',
-    gamepadDisconnected: 'Disconnected',
-    gamepadTitle: 'Xbox controller status',
 
     camera3D: '3D View',
     cameraTopDown: 'Top-Down',

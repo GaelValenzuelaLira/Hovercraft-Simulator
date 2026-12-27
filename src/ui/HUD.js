@@ -34,9 +34,6 @@ export class HUD {
     this.elTimer = document.getElementById('hud-timer');
     this.elTimeBonus = document.getElementById('hud-time-bonus');
 
-    this.elGamepadPill = document.getElementById('hud-gamepad-pill');
-    this.elGamepadText = document.getElementById('hud-gamepad-text');
-
     this.btnCamera = document.getElementById('btn-camera');
     this.elCameraLabel = document.getElementById('hud-camera-label');
 
@@ -74,7 +71,6 @@ export class HUD {
 
     this._timeBonusTimer = null;
     this._damageFlashTimer = null;
-    this._lastGamepadState = false;
     this._cameraMode = '3d';
     this._lastGameOverData = null;
 
@@ -145,14 +141,12 @@ export class HUD {
 
     // Tooltips y accesibilidad
     this.elLangSwitcher?.setAttribute('aria-label', t('langAria'));
-    this.elGamepadPill?.setAttribute('title', t('gamepadTitle'));
     this.btnCamera?.setAttribute('title', t('cameraTitle'));
     this.btnMute?.setAttribute('title', t('muteTitle'));
     this.btnMute?.setAttribute('aria-label', t('muteAria'));
 
     // Estados dinámicos dependientes del idioma
     this._renderCameraLabel();
-    this._renderGamepadLabel();
     this._renderInitialHighScore();
 
     // Forzar re-formateo de números con el nuevo locale en el siguiente tick
@@ -194,15 +188,6 @@ export class HUD {
       : this.i18n.t('camera3D');
   }
 
-  _renderGamepadLabel() {
-    this.elGamepadPill?.classList.toggle('connected', this._lastGamepadState);
-    if (this.elGamepadText) {
-      this.elGamepadText.textContent = this._lastGamepadState
-        ? this.i18n.t('gamepadConnected')
-        : this.i18n.t('gamepadDisconnected');
-    }
-  }
-
   commitScore(finalScore) {
     const rounded = Math.floor(finalScore);
     const isNewRecord = rounded > this.highScore;
@@ -218,6 +203,7 @@ export class HUD {
     this.elStartOverlay?.classList.remove('hidden');
     this.elGameOverOverlay?.classList.add('hidden');
     this.elHud?.classList.add('hidden');
+    this.elLangSwitcher?.classList.remove('hidden');
     this._renderInitialHighScore();
   }
 
@@ -225,6 +211,7 @@ export class HUD {
     this.elStartOverlay?.classList.add('hidden');
     this.elGameOverOverlay?.classList.add('hidden');
     this.elHud?.classList.remove('hidden');
+    this.elLangSwitcher?.classList.add('hidden');
     if (this.elFeed) this.elFeed.innerHTML = '';
     this.elIntegrityPanel?.classList.remove('is-damaged-flash', 'is-warning', 'is-critical');
     this.elIntegrityBar?.classList.remove('is-warning', 'is-critical');
@@ -236,16 +223,11 @@ export class HUD {
 
   _renderGameOverContent({ score, distanceMeters, topSpeedKmh, targetsCollected, isNewRecord, reason = 'timeout' }) {
     const isDamage = reason === 'damage';
-    if (this.elGameOverEyebrow) {
-      this.elGameOverEyebrow.textContent = isDamage
-        ? this.i18n.t('gameoverEyebrowDamage')
-        : this.i18n.t('gameoverEyebrowTimeout');
-      this.elGameOverEyebrow.classList.toggle('is-damage', isDamage);
-    }
     if (this.elGameOverTitle) {
       this.elGameOverTitle.textContent = isDamage
         ? this.i18n.t('gameoverTitleDamage')
         : this.i18n.t('gameoverTitleTimeout');
+      this.elGameOverTitle.classList.toggle('is-damage', isDamage);
     }
     if (this.elGameOverReason) {
       if (isDamage) {
@@ -279,8 +261,10 @@ export class HUD {
 
   showGameOver(data) {
     this._lastGameOverData = data;
+    this.elHud?.classList.add('hidden');
     this.elGameOverOverlay?.classList.remove('hidden');
     this.elStartOverlay?.classList.add('hidden');
+    this.elLangSwitcher?.classList.remove('hidden');
     this._renderGameOverContent(data);
   }
 
@@ -293,12 +277,6 @@ export class HUD {
     this.btnMute?.classList.toggle('is-muted', muted);
     this.iconAudioOn?.classList.toggle('hidden', muted);
     this.iconAudioOff?.classList.toggle('hidden', !muted);
-  }
-
-  setGamepadConnected(connected) {
-    if (this._lastGamepadState === connected) return;
-    this._lastGamepadState = connected;
-    this._renderGamepadLabel();
   }
 
   showTimeBonus(seconds = 10) {

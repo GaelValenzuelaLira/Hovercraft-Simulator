@@ -479,7 +479,6 @@ class HovercraftSimulator {
     this.elapsedTime += dt;
 
     const inputState = this.input.update();
-    this.hud.setGamepadConnected(this.input.gamepadConnected);
 
     if (inputState.muteTogglePressed) {
       this.toggleMute();
