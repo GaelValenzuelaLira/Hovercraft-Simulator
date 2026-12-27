@@ -70,7 +70,7 @@ Each run begins with **01:30** on the countdown timer and **100% hull integrity*
 
 ## Controls
 
-Keyboard and Xbox controller work **simultaneously** — plug in an Xbox controller via USB or Bluetooth at any time and press any button to drive with analog triggers and stick steering.
+Keyboard and Xbox controller work **simultaneously**. Plug in an Xbox controller via USB or Bluetooth at any time and press any button to drive with analog triggers and stick steering.
 
 | Action | Keyboard | Xbox Controller |
 | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ This project is built with modern browser standards and a lightweight, zero-fram
 | **Custom GLSL Shaders** | Powers the animated reflective sunset water surface (with multi-octave ripples, Fresnel reflections, and V-wake foam), the gradient sunset sky dome with a visible sun disc, and GPU vertex-animated wind waves bending trees, shrubs, and hillside grass. |
 | **[Vite](https://vitejs.dev/)** | Ultra-fast development server with Hot Module Replacement (HMR) and optimized ES2020 production bundling. |
 | **HTML5 & CSS3** | Minimalist open-air HUD with crisp tabular telemetry, hairline dividers, warm sunset-matched accents, and responsive layouts with zero external CSS libraries. |
-| **Web Audio API** | 100% procedural audio synthesizer generating engine/turbine RPM harmonics, water glide, drift spray, turbo/ramp launches, water splashes, pickups, collisions, and damage alerts — no external `.mp3`/`.wav` assets required. |
+| **Web Audio API** | 100% procedural audio synthesizer generating engine/turbine RPM harmonics, water glide, drift spray, turbo/ramp launches, water splashes, pickups, collisions, and damage alerts with no external `.mp3`/`.wav` assets required. |
 | **Gamepad API** | Native browser polling and event handling for Xbox controllers, supporting analog trigger curves, stick deadzones, and live connect/disconnect status detection. |
 | **Web Storage API (`localStorage`)** | Persists your all-time high score and preferred UI language (`ES` or `EN`) locally in the browser. |
 

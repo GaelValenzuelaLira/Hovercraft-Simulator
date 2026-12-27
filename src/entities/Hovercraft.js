@@ -1,16 +1,3 @@
-/**
- * Hovercraft.js
- * Modelo 3D procedural del aerodeslizador, física arcade sobre agua, sistema de integridad/daño
- * y pools optimizados de partículas de espuma y humo de motor.
- *
- * Características:
- * - Paleta deportiva viva (rojo deportivo, azul eléctrico, blanco perla, detalles naranja y cromo).
- * - Regla estricta SIN REVERSA: frenar reduce la velocidad hasta 0 y jamás retrocede.
- * - Integridad (0–100%): daño proporcional al impacto contra rocas, boyas y orillas con cooldown de ~0.5s.
- * - Humo gris/oscuro desde la turbina trasera al superar el 50% de daño, aumentando con el deterioro.
- * - Flotación física real activa tanto en juego como en standby (pantalla de título).
- */
-
 import * as THREE from 'three';
 
 const BASE_MAX_SPEED = 38.5;
@@ -52,7 +39,6 @@ function createSmokeTexture() {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  // Textura suave de voluta de humo (el tono gris/oscuro se controla por color de vértice)
   const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
   grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
   grad.addColorStop(0.5, 'rgba(235, 235, 235, 0.48)');
@@ -74,7 +60,6 @@ export class Hovercraft {
 
     this.collisionRadius = 1.85;
 
-    // Estado cinemático
     this.position = new THREE.Vector3(0, 0.3, -4);
     this.velocity = new THREE.Vector3(0, 0, 0);
     this.yaw = 0;
@@ -82,7 +67,6 @@ export class Hovercraft {
     this.horizontalSpeed = 0;
     this.lateralSpeed = 0;
 
-    // Estado de conducción
     this.isAirborne = false;
     this.airTime = 0;
     this.turboTimer = 0;
@@ -91,13 +75,11 @@ export class Hovercraft {
     this.driftIntensity = 0;
     this.inCurrent = false;
 
-    // Sistema de integridad / daño
     this.maxIntegrity = 100;
     this.integrity = 100;
     this._damageCooldown = 0;
     this._smokeEmitAccum = 0;
 
-    // Orientación visual suavizada
     this._pitch = 0;
     this._roll = 0;
     this._fanAngle = 0;
@@ -107,7 +89,6 @@ export class Hovercraft {
     this._time = 0;
     this._forward2D = { x: 0, z: -1 };
 
-    // Modelo 3D
     this.root = new THREE.Group();
     this.visualBody = new THREE.Group();
     this.root.add(this.visualBody);
@@ -119,7 +100,6 @@ export class Hovercraft {
     this._buildModel();
     this.scene.add(this.root);
 
-    // Pools pre-asignados de partículas (espuma de agua + humo de daño)
     this._initSprayParticles();
     this._initSmokeParticles();
   }
@@ -192,7 +172,6 @@ export class Hovercraft {
       metalness: 0.5
     });
 
-    // --- 1. Faldón neumático inferior ---
     const skirtGroup = new THREE.Group();
     const skirtShape = new THREE.Shape();
     skirtShape.moveTo(-1.18, -1.6);
@@ -229,7 +208,6 @@ export class Hovercraft {
     this._skirtMesh = skirtGroup;
     this.visualBody.add(skirtGroup);
 
-    // --- 2. Casco principal ---
     const hullShape = new THREE.Shape();
     hullShape.moveTo(-1.05, -1.48);
     hullShape.quadraticCurveTo(-1.16, 0.2, -0.82, 1.72);
@@ -279,7 +257,6 @@ export class Hovercraft {
     bowStripe.position.set(0, 0.97, -1.35);
     this.visualBody.add(bowStripe);
 
-    // --- 3. Cabina acristalada ---
     const canopyGeo = new THREE.SphereGeometry(0.74, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52);
     const canopy = new THREE.Mesh(canopyGeo, matCanopy);
     canopy.scale.set(0.95, 0.74, 1.85);
@@ -307,7 +284,6 @@ export class Hovercraft {
       this.visualBody.add(hl);
     }
 
-    // --- 4. Turbina trasera carenada y ventilador animado ---
     const shroudGroup = new THREE.Group();
     shroudGroup.position.set(0, 1.54, 1.32);
 
@@ -386,9 +362,6 @@ export class Hovercraft {
     this.visualBody.add(shroudGroup);
   }
 
-  /**
-   * Pool pre-asignado de partículas de espuma y salpicadura.
-   */
   _initSprayParticles() {
     this._sprayParticles = [];
     this._sprayPositions = new Float32Array(MAX_SPRAY_PARTICLES * 3);
@@ -423,9 +396,6 @@ export class Hovercraft {
     this.scene.add(this.particleSystem);
   }
 
-  /**
-   * Pool pre-asignado de partículas de humo gris/oscuro del motor cuando el daño >= 50%.
-   */
   _initSmokeParticles() {
     this._smokeParticles = [];
     this._smokePositions = new Float32Array(MAX_SMOKE_PARTICLES * 3);
@@ -570,16 +540,11 @@ export class Hovercraft {
     this.particleSystem.geometry.attributes.position.needsUpdate = true;
   }
 
-  /**
-   * Emite y actualiza el humo gris/oscuro desde la turbina trasera cuando daño >= 50%.
-   */
   _updateSmokeParticles(dt, fwdX, fwdZ, rightX, rightZ) {
     const damageRatio = this.getDamageRatio();
 
     if (damageRatio >= 0.5) {
-      // Severidad normalizada de 0 (al 50% de daño) a 1 (al 100% de daño)
       const severity = Math.min(1, (damageRatio - 0.5) / 0.5);
-      // Frecuencia creciente: ~14 partículas/s al 50% -> ~44 partículas/s al 100%
       const emitRate = 14 + severity * 30;
       this._smokeEmitAccum += dt * emitRate;
 
@@ -591,7 +556,6 @@ export class Hovercraft {
         this._smokeEmitAccum -= 1;
         const jitterR = (Math.random() - 0.5) * 0.65;
         const jitterY = (Math.random() - 0.5) * 0.35;
-        // Humo pasa de gris medio (0.44) a gris carbón muy oscuro (0.14) al empeorar el daño
         const shade = (0.42 - severity * 0.26) * (0.85 + Math.random() * 0.3);
 
         this._spawnSmokeParticle(
@@ -638,7 +602,6 @@ export class Hovercraft {
       posArr[i * 3 + 1] = p.y;
       posArr[i * 3 + 2] = p.z;
 
-      // Oscurecimiento/desvanecimiento suave al disiparse el humo
       const fade = 1.0 - lifeT * 0.55;
       const c = p.shade * fade;
       colArr[i * 3] = c;
@@ -656,9 +619,6 @@ export class Hovercraft {
     return 1 - this.integrity / this.maxIntegrity;
   }
 
-  /**
-   * Aplica daño respetando un enfriamiento de ~0.5s para evitar daño múltiple en un mismo roce.
-   */
   applyDamage(rawAmount) {
     if (this._damageCooldown > 0 || this.integrity <= 0) {
       return {
@@ -710,7 +670,6 @@ export class Hovercraft {
     this._bankHitCooldown = 0;
     this._minZReached = -4;
 
-    // Limpiar pools de partículas de espuma y humo
     for (let i = 0; i < MAX_SPRAY_PARTICLES; i++) {
       this._sprayParticles[i].active = false;
       this._sprayPositions[i * 3 + 1] = -50;
@@ -748,9 +707,6 @@ export class Hovercraft {
     this._pitch = 0.28;
   }
 
-  /**
-   * Colisión contra roca, islote o boya: rebote suave + daño proporcional al impacto.
-   */
   applyObstacleCollision(nx, nz, overlap, subtype = 'rock') {
     this.position.x += nx * (overlap + 0.35);
     this.position.z += nz * (overlap + 0.35);
@@ -776,7 +732,6 @@ export class Hovercraft {
 
     this._emitSplashBurst(0.65);
 
-    // Daño proporcional a la fuerza del impacto (rocas dañan algo más que boyas)
     const subtypeMult = subtype === 'buoy' ? 0.72 : 1.0;
     const rawDamage = THREE.MathUtils.clamp((9 + impactSpeed * 0.62) * subtypeMult, 8, 34);
     const damageResult = this.applyDamage(rawDamage);
@@ -802,7 +757,6 @@ export class Hovercraft {
     }
     this.isTurbo = this.turboTimer > 0;
 
-    // --- 1. Dirección y Derrape ---
     const movingForDrift = this.horizontalSpeed > 7.5 && !this.isAirborne;
     this.isDrifting = wantDrift && movingForDrift && Math.abs(steer) > 0.04;
 
@@ -826,7 +780,6 @@ export class Hovercraft {
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
 
-    // --- 2. Velocidad (REGLA ESTRICTA SIN REVERSA) ---
     let vFwd = this.velocity.x * fwdX + this.velocity.z * fwdZ;
     let vLat = this.velocity.x * rightX + this.velocity.z * rightZ;
     if (vFwd < 0) vFwd = 0;
@@ -880,7 +833,6 @@ export class Hovercraft {
       ? Math.max(slipRatio, Math.abs(steer) * 0.55)
       : slipRatio * 0.35;
 
-    // --- 3. Contención contra orillas (con daño proporcional en choques fuertes) ---
     const newTrack = this.track.getTrackInfoAtZ(this.position.z);
     const bankLimit = newTrack.halfWidth - 2.35;
     const offsetX = this.position.x - newTrack.centerX;
@@ -913,7 +865,6 @@ export class Hovercraft {
       if (this.velocity.z > 0) this.velocity.z = 0;
     }
 
-    // --- 4. Flotación vertical y saltos ---
     const extraChop = this.inCurrent ? 1.15 : 0;
     const waterY = this.water.getHeightAt(this.position.x, this.position.z, extraChop);
     const hoverClearance = 0.24 + Math.sin(this._time * 3.8) * 0.03;
@@ -938,7 +889,6 @@ export class Hovercraft {
       this.velocity.y = 0;
     }
 
-    // --- 5. Inclinación física (Pitch & Roll) y animaciones ---
     const slope = this.water.getSlopeAt(this.position.x, this.position.z);
     const wavePitch = -(slope.dHx * fwdX + slope.dHz * fwdZ) * 0.85;
     const waveRoll = (slope.dHx * rightX + slope.dHz * rightZ) * 0.85;
@@ -986,10 +936,6 @@ export class Hovercraft {
     this._updateSmokeParticles(dt, fwdX, fwdZ, rightX, rightZ);
   }
 
-  /**
-   * Flotación física real en estado Standby (pantalla de título):
-   * responde al oleaje del agua y respira con la turbina al ralentí sin moverse de su lugar.
-   */
   updateIdle(dt) {
     this._time += dt;
     const waterY = this.water.getHeightAt(this.position.x, this.position.z);

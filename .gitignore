@@ -1,21 +1,12 @@
-# Dependencies & build output
 node_modules/
 dist/
 
-# Environment files & logs
 .env
 .env.*
 *.log
 npm-debug.log*
 
-# OS & editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Local AI / agent folders (safety guard)
-.gemini/
-.agent/
-.cursor/
-.claude/

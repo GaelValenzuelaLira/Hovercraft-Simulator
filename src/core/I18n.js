@@ -1,12 +1,3 @@
-/**
- * I18n.js
- * Gestor de internacionalización (Español / Inglés) con detección automática del idioma del sistema.
- *
- * - Idiomas disponibles exclusivamente: 'es' y 'en'.
- * - Detecta el idioma preferido de la PC / navegador entre español e inglés al iniciar.
- * - Permite alternar en tiempo real y recuerda la selección manual en localStorage.
- */
-
 const LANG_STORAGE_KEY = 'aero_hovercraft_lang_v1';
 const SUPPORTED_LANGS = ['es', 'en'];
 
@@ -40,13 +31,10 @@ const TRANSLATIONS = {
     toastEngineDamaged: 'Motor averiado',
     toastCriticalDamage: 'Daño crítico',
 
-    gameoverEyebrowTimeout: 'Sesión Finalizada',
     gameoverTitleTimeout: 'Tiempo Agotado',
-    gameoverEyebrowDamage: 'Daño Crítico',
     gameoverTitleDamage: 'Aerodeslizador Dañado',
     gameoverReasonDamage: 'El aerodeslizador sufrió demasiado daño tras los impactos y quedó fuera de servicio.',
     newRecord: 'Nuevo Récord',
-    finalScore: 'Puntaje Final',
     highScore: 'Récord Máximo',
     statDistance: 'Distancia',
     statTopSpeed: 'Vel. Máxima',
@@ -82,13 +70,10 @@ const TRANSLATIONS = {
     toastEngineDamaged: 'Engine Damaged',
     toastCriticalDamage: 'Critical Damage',
 
-    gameoverEyebrowTimeout: 'Session Complete',
     gameoverTitleTimeout: "Time's Up",
-    gameoverEyebrowDamage: 'Critical Damage',
     gameoverTitleDamage: 'Hovercraft Damaged',
     gameoverReasonDamage: 'The hovercraft sustained too much impact damage and is out of service.',
     newRecord: 'New Record',
-    finalScore: 'Final Score',
     highScore: 'High Score',
     statDistance: 'Distance',
     statTopSpeed: 'Top Speed',
@@ -97,9 +82,6 @@ const TRANSLATIONS = {
   }
 };
 
-/**
- * Detecta automáticamente el idioma del sistema/navegador entre 'es' y 'en'.
- */
 export function detectSystemLanguage() {
   const candidates = [];
 
@@ -116,7 +98,6 @@ export function detectSystemLanguage() {
     const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale;
     if (intlLocale) candidates.push(intlLocale);
   } catch {
-    // Ignorar si Intl no está disponible
   }
 
   for (let i = 0; i < candidates.length; i++) {
@@ -125,7 +106,6 @@ export function detectSystemLanguage() {
     if (code.startsWith('en')) return 'en';
   }
 
-  // Respaldo internacional por defecto si el sistema está en otro idioma distinto a ES/EN
   return 'en';
 }
 
@@ -143,7 +123,6 @@ export class I18n {
         return saved;
       }
     } catch {
-      // Ignorar si localStorage no está disponible
     }
     return null;
   }
@@ -152,7 +131,6 @@ export class I18n {
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
-      // Ignorar si localStorage no está disponible
     }
   }
 

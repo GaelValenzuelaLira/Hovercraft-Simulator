@@ -1,12 +1,3 @@
-/**
- * HUD.js
- * Controla toda la interfaz estilo Cupertino Dark Mode con soporte bilingüe en vivo (ES / EN):
- * - Selector de idioma segmentado (ES / EN) con detección automática del idioma de la PC.
- * - Pantalla de título viva y limpia (solo título y botón Play sobre el mundo 3D orbital).
- * - HUD flotante: velocímetro, barra de integridad, temporizador MM:SS, puntos, récord, cámara, mando Xbox y audio.
- * - Modal minimalista de Game Over (por tiempo agotado o daño crítico) con récord en localStorage.
- */
-
 const HIGHSCORE_STORAGE_KEY = 'aero_hovercraft_highscore_v1';
 
 function formatTimeMMSS(seconds) {
@@ -21,11 +12,9 @@ export class HUD {
     this.i18n = i18n;
     this.callbacks = callbacks;
 
-    // Selector de idioma (ES / EN)
     this.elLangSwitcher = document.getElementById('lang-switcher');
     this.langButtons = Array.from(document.querySelectorAll('.lang-option[data-lang]'));
 
-    // Referencias DOM
     this.elHud = document.getElementById('hud');
     this.elScore = document.getElementById('hud-score');
     this.elHighScore = document.getElementById('hud-highscore');
@@ -53,12 +42,10 @@ export class HUD {
     this.badgeCurrent = document.getElementById('badge-current');
     this.elFeed = document.getElementById('hud-feed');
 
-    // Título inicial y modal de Game Over
     this.elStartOverlay = document.getElementById('start-overlay');
     this.btnStart = document.getElementById('btn-start');
 
     this.elGameOverOverlay = document.getElementById('gameover-overlay');
-    this.elGameOverEyebrow = document.getElementById('gameover-eyebrow');
     this.elGameOverTitle = document.getElementById('gameover-title');
     this.elGameOverReason = document.getElementById('gameover-reason');
     this.elNewRecordBadge = document.getElementById('gameover-new-record');
@@ -74,7 +61,6 @@ export class HUD {
     this._cameraMode = '3d';
     this._lastGameOverData = null;
 
-    // Cache de último valor renderizado para evitar escrituras DOM innecesarias por frame
     this._lastScoreText = '';
     this._lastTimerText = '';
     this._lastSpeedText = '';
@@ -119,40 +105,31 @@ export class HUD {
     });
   }
 
-  /**
-   * Traduce todos los textos visibles, tooltips y estados activos al idioma seleccionado.
-   */
   applyLanguage() {
     const lang = this.i18n.getLanguage();
     const t = (key, params) => this.i18n.t(key, params);
 
-    // Sincronizar estado activo del selector segmentado ES / EN
     this.langButtons.forEach((btn) => {
       const isActive = btn.dataset.lang === lang;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));
     });
 
-    // Traducir elementos estáticos declarativos con [data-i18n]
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
     });
 
-    // Tooltips y accesibilidad
     this.elLangSwitcher?.setAttribute('aria-label', t('langAria'));
     this.btnCamera?.setAttribute('title', t('cameraTitle'));
     this.btnMute?.setAttribute('title', t('muteTitle'));
     this.btnMute?.setAttribute('aria-label', t('muteAria'));
 
-    // Estados dinámicos dependientes del idioma
     this._renderCameraLabel();
     this._renderInitialHighScore();
 
-    // Forzar re-formateo de números con el nuevo locale en el siguiente tick
     this._lastScoreText = '';
 
-    // Si el modal de Game Over está visible, actualizar sus textos inmediatamente
     if (this._lastGameOverData && this.elGameOverOverlay && !this.elGameOverOverlay.classList.contains('hidden')) {
       this._renderGameOverContent(this._lastGameOverData);
     }
@@ -172,7 +149,6 @@ export class HUD {
     try {
       localStorage.setItem(HIGHSCORE_STORAGE_KEY, String(Math.floor(value)));
     } catch {
-      // Ignorar si localStorage no está disponible
     }
   }
 

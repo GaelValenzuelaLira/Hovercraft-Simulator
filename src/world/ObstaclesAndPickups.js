@@ -1,13 +1,3 @@
-/**
- * ObstaclesAndPickups.js
- * Generación intuitiva de nivel optimizada con Object Pooling y geometrías compartidas:
- * - Cero creación/destrucción de geometrías al reciclar chunks (reutilización de pools).
- * - Frecuencia reducida y tensa de relojes coleccionables (+10s: 1 cada 4 chunks).
- * - Brillo emisivo y halos moderados para máxima legibilidad sin deslumbrar.
- * - Las ÚNICAS flechas del juego están sobre las rampas con turbo (cero flechas en agua/suelo).
- * - Breadcrumbing intuitivo hacia rampas, arcos de curva y pasillos seguros entre rocas.
- */
-
 import * as THREE from 'three';
 import { CHUNK_LENGTH } from './TrackGenerator.js';
 
@@ -16,9 +6,6 @@ function seededRand(seed) {
   return s - Math.floor(s);
 }
 
-/**
- * Texturas direccionales exclusivas de las rampas con turbo (las únicas flechas del juego).
- */
 function createRampTextures() {
   const diffuseCanvas = document.createElement('canvas');
   diffuseCanvas.width = 256;
@@ -108,9 +95,6 @@ function createGlowHaloTexture(innerRgba, midRgba) {
   return tex;
 }
 
-/**
- * Textura orgánica de espuma y remolinos para zonas de corriente (SIN flechas ni chevrones).
- */
 function createWaterCurrentFoamTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -118,7 +102,6 @@ function createWaterCurrentFoamTexture() {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 256, 512);
 
-  // Filamentos ondulados suaves de espuma marina (sin ninguna flecha)
   ctx.lineCap = 'round';
   const lanes = [46, 92, 134, 178, 212];
   for (let i = 0; i < lanes.length; i++) {
@@ -203,7 +186,6 @@ export class ObstaclesAndPickups {
     this.futureReservations = new Map();
     this._idCounter = 1;
 
-    // Object Pools por tipo de elemento (evita crear y destruir mallas al reciclar chunks)
     this._pools = {
       target: [],
       clock: [],
@@ -225,11 +207,9 @@ export class ObstaclesAndPickups {
     this._currentTex = createWaterCurrentFoamTexture();
     this._clockDialTex = createClockDialTexture();
 
-    // Halos moderados (visibles a distancia sin deslumbrar)
     this._goldHaloTex = createGlowHaloTexture('rgba(255, 232, 130, 0.58)', 'rgba(255, 184, 38, 0.22)');
     this._clockHaloTex = createGlowHaloTexture('rgba(64, 248, 210, 0.62)', 'rgba(16, 208, 158, 0.22)');
 
-    // --- 1. Objetivos Dorados con Brillo Moderado ---
     this.matGoldCore = new THREE.MeshStandardMaterial({
       color: 0xffd542,
       emissive: 0xd99200,
@@ -252,7 +232,6 @@ export class ObstaclesAndPickups {
       depthWrite: false
     });
 
-    // --- 2. Relojes Coleccionables Verde Esmeralda / Cian (brillo equilibrado) ---
     this.matClockEmerald = new THREE.MeshStandardMaterial({
       color: 0x16e0a5,
       emissive: 0x06a87d,
@@ -293,7 +272,6 @@ export class ObstaclesAndPickups {
       depthWrite: false
     });
 
-    // --- 3. Rampas con Turbo (único elemento con flechas luminosas) ---
     this.matRampFrame = new THREE.MeshStandardMaterial({
       color: 0x394552,
       roughness: 0.42,
@@ -321,7 +299,6 @@ export class ObstaclesAndPickups {
       metalness: 0.28
     });
 
-    // --- 4. Aros Aéreos Emisivos Moderados ---
     this.matRingFrame = new THREE.MeshStandardMaterial({
       color: 0xf6f8fb,
       emissive: 0xe8c98a,
@@ -337,7 +314,6 @@ export class ObstaclesAndPickups {
       metalness: 0.52
     });
 
-    // --- 5. Islotes y Boyas de Obstáculo ---
     this.matRockWarm = new THREE.MeshStandardMaterial({
       color: 0x826752,
       roughness: 0.9,
@@ -398,7 +374,6 @@ export class ObstaclesAndPickups {
       side: THREE.DoubleSide
     });
 
-    // --- Geometrías compartidas (creadas UNA sola vez, cero fugas al reciclar) ---
     this._geoOcta = new THREE.OctahedronGeometry(1.52, 0);
     this._geoTargetRing = new THREE.TorusGeometry(2.1, 0.19, 10, 26);
 
@@ -412,7 +387,6 @@ export class ObstaclesAndPickups {
     this._geoClockHandLong = new THREE.BoxGeometry(0.11, 0.82, 0.07);
     this._geoClockHandShort = new THREE.BoxGeometry(0.13, 0.54, 0.07);
 
-    // Geometrías compartidas de Rampa
     const rampW = 7.4;
     const rampL = 13.0;
     const rampH = 3.1;
@@ -640,9 +614,6 @@ export class ObstaclesAndPickups {
     else bucket.corridors.push(payload);
   }
 
-  /**
-   * Genera cada chunk usando mallas recicladas de los Object Pools.
-   */
   populateChunk(chunkData) {
     const idx = chunkData.index;
     if (idx <= 0) return;
@@ -751,7 +722,6 @@ export class ObstaclesAndPickups {
           radius: radius + 0.55,
           cooldown: 0
         });
-        // Margen mínimo entre obstáculos ajustado para mayor densidad manteniendo paso transitable
         reserveCircle(x, z, radius + 5.6);
       } else {
         const useRed = phaseSeed > Math.PI;
@@ -786,16 +756,12 @@ export class ObstaclesAndPickups {
       ? Math.sign(midInfo.curvature)
       : (seededRand(sBase + 0.7) > 0.5 ? 1 : -1);
 
-    // Frecuencia más baja y tensa de relojes: 1 cada 4 chunks (chunks 2, 6, 10, 14, 18...)
     const chunkHasClock = idx === 2 || (idx > 2 && (idx - 2) % 4 === 0);
     let clockPlaced = false;
 
     const hasRamp = idx === 1 || idx % 2 === 0 || (idx % 5 === 3);
     const rampSide = -curveSide;
 
-    // =========================================================================
-    // 1. CAMINO DE OBJETIVOS (4–6) HACIA RAMPA CON TURBO + CONTINUACIÓN
-    // =========================================================================
     if (hasRamp) {
       const rampZ = chunkData.startZ - CHUNK_LENGTH * 0.58;
       const rampInfo = this.track.getTrackInfoAtZ(rampZ);
@@ -828,7 +794,6 @@ export class ObstaclesAndPickups {
           cooldown: 0
         });
 
-        // Proteger entrada y aterrizaje de la rampa (nunca bloqueados por obstáculos)
         reserveCorridor(
           rampX + fwdX * 6,
           rampZ + fwdZ * 6,
@@ -838,7 +803,6 @@ export class ObstaclesAndPickups {
           true
         );
 
-        // Camino de 4 a 6 objetivos dorados conduciendo directo hacia la rampa
         const approachCount = 4 + (idx % 3);
         for (let k = approachCount - 1; k >= 0; k--) {
           const distBefore = 9.8 + k * 7.2;
@@ -929,9 +893,6 @@ export class ObstaclesAndPickups {
       }
     }
 
-    // =========================================================================
-    // 2. ARCOS DE CURVA / DERRAPE O PASILLOS DE ESQUIVE ENTRE ROCAS
-    // =========================================================================
     const useCurveDriftArc = hasSignificantCurve || idx % 2 === 1;
 
     if (useCurveDriftArc) {
@@ -961,7 +922,6 @@ export class ObstaclesAndPickups {
         }
       }
 
-      // Enmarcar la curva con rocas/boyas en el interior del ápice y salida (fuera de la trazada)
       const apexZ = chunkData.startZ - 0.5 * CHUNK_LENGTH;
       const apexInfo = this.track.getTrackInfoAtZ(apexZ);
       const innerRockX = apexInfo.centerX + arcSide * Math.min(apexInfo.halfWidth - 5.2, (apexInfo.halfWidth - 6.0) * 0.86);
@@ -1010,7 +970,6 @@ export class ObstaclesAndPickups {
           guideCreated++;
         }
 
-        // Flanquear el pasillo seguro con islotes y boyas a ~12.4m (paso exigente pero siempre transitable)
         if (guideCreated >= 2) {
           const flankOffsets = [-12.4, 12.4];
           for (let f = 0; f < flankOffsets.length; f++) {
@@ -1039,9 +998,6 @@ export class ObstaclesAndPickups {
       }
     }
 
-    // =========================================================================
-    // 3. ZONA DE CORRIENTE / OLEAJE (espuma orgánica sin flechas)
-    // =========================================================================
     if (idx >= 1 && seededRand(sBase + 36.8) > 0.48) {
       const z = chunkData.startZ - CHUNK_LENGTH * 0.48;
       const info = this.track.getTrackInfoAtZ(z);
@@ -1070,11 +1026,6 @@ export class ObstaclesAndPickups {
       });
     }
 
-    // =========================================================================
-    // 4. MAYOR DENSIDAD DE OBSTÁCULOS (ROCAS, ISLOTES Y BOYAS) CON TRAZADA SEGURA
-    // =========================================================================
-    // Múltiples candidatos distribuidos en el canal más estrecho respetando siempre
-    // corredores de rampas, líneas de objetivos, relojes y separación mínima transitable.
     const extraObstacles = idx === 1 ? 6 : (10 + Math.floor(seededRand(sBase + 70.1) * 3));
     for (let k = 0; k < extraObstacles; k++) {
       const zFrac = 0.08 + ((k + 0.35) / extraObstacles) * 0.84;
@@ -1087,7 +1038,6 @@ export class ObstaclesAndPickups {
       const isRock = seededRand(sBase + 80.2 + k * 3.3) > 0.38;
       const radius = isRock ? (2.3 + seededRand(sBase + 86.1 + k) * 1.7) : 1.75;
 
-      // Garantiza corredor libre para rampas, objetivos, relojes y paso navegable entre obstáculos
       if (!isSpaceFree(x, z, radius + 5.2)) continue;
       addObstacleAt(x, z, isRock, radius, seededRand(sBase + 92.4 + k) * Math.PI * 2);
     }
@@ -1100,7 +1050,6 @@ export class ObstaclesAndPickups {
     const entry = this.chunkEntries.get(chunkIndex);
     if (!entry) return;
 
-    // Devolver cada malla a su Object Pool antes de remover el grupo del chunk
     for (let i = 0; i < entry.items.length; i++) {
       const item = entry.items[i];
       entry.group.remove(item.mesh);
@@ -1124,7 +1073,6 @@ export class ObstaclesAndPickups {
     this._rampEmissiveTex.offset.y -= dt * 1.25;
     this._currentTex.offset.y -= dt * 0.62;
 
-    // Pulso moderado en materiales emisivos (sin deslumbrar)
     const clockPulse = 0.5 + 0.5 * Math.sin(elapsedTime * 4.0);
     this.matClockEmerald.emissiveIntensity = 0.68 + clockPulse * 0.34;
     this.matClockCyanRing.emissiveIntensity = 0.78 + clockPulse * 0.36;

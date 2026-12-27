@@ -1,15 +1,3 @@
-/**
- * TrackGenerator.js
- * Generador procedural infinito de canal costero / mar abierto por segmentos (chunks) reciclables.
- *
- * Optimizado para altos FPS constantes:
- * - Ventana de chunks ajustada a la distancia de niebla y menos vértices de terreno sin perder suavidad.
- * - Vegetación densa (árboles multicapa, matorrales, pasto anime), rocas y boyas de límite agrupadas
- *   en InstancedMesh para minimizar draw calls.
- * - Viento estilo anime intenso en GPU + hojas/briznas flotantes (100% visual, cero efecto físico).
- * - Liberación estricta de recursos (dispose) al reciclar chunks y cero asignaciones por frame.
- */
-
 import * as THREE from 'three';
 
 export const CHUNK_LENGTH = 85;
@@ -20,7 +8,6 @@ const PROFILE_COLS = 7;
 
 const WIND_LEAF_COUNT = 130;
 
-// Perfil transversal de cada orilla (cobertura amplia para vista 3D y cenital)
 const BANK_PROFILE = [
   { dist: -4.5,  baseY: -2.4, noiseAmp: 0.25 },
   { dist: 0.0,   baseY: 0.48, noiseAmp: 0.35 },
@@ -113,10 +100,6 @@ function mergeColoredGeometries(parts) {
   return merged;
 }
 
-/**
- * Inyecta viento estético estilo anime en GPU (ráfagas viajeras desfasadas por posición).
- * Puramente visual: nunca afecta la física del aerodeslizador.
- */
 function applyAnimeWindShader(material, windUniforms, { swayAmp, flutterAmp, swayMinY, swayMaxY, speedMult, cacheId }) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWindTime = windUniforms.uWindTime;
@@ -130,7 +113,7 @@ function applyAnimeWindShader(material, windUniforms, { swayAmp, flutterAmp, swa
 
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
-      /* glsl */ `
+      `
       #include <common>
       uniform float uWindTime;
       uniform float uWindStrength;
@@ -145,7 +128,7 @@ function applyAnimeWindShader(material, windUniforms, { swayAmp, flutterAmp, swa
 
     shader.vertexShader = shader.vertexShader.replace(
       '#include <project_vertex>',
-      /* glsl */ `
+      `
       vec4 mvPosition = vec4( transformed, 1.0 );
       #ifdef USE_BATCHING
         mvPosition = batchingMatrix * mvPosition;
@@ -341,10 +324,6 @@ function createShrubGeometry() {
   return mergeColoredGeometries(parts);
 }
 
-/**
- * Construye una geometría unificada por boya de límite para renderizar todas las boyas del chunk
- * en 2 únicos InstancedMesh (babor rojo/blanco y estribor amarillo/blanco).
- */
 function createMergedLimitBuoyGeometry(primaryHex) {
   const parts = [];
   const cDark = new THREE.Color(0x262c34);
@@ -389,14 +368,12 @@ export class TrackGenerator {
     this.onChunkCreated = null;
     this.onChunkRemoved = null;
 
-    // Uniformes compartidos de viento puramente visual (100% estético)
     this.windUniforms = {
       uWindTime: { value: 0 },
       uWindStrength: { value: 1.35 },
       uWindDir: { value: new THREE.Vector2(0.86, 0.51).normalize() }
     };
 
-    // --- Materiales compartidos ---
     this.bankMaterial = new THREE.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.88,
@@ -463,7 +440,6 @@ export class TrackGenerator {
       cacheId: 'anime_wind_grass_strong_v2'
     });
 
-    // Materiales para boyas instanciadas y balizas luminosas moderadas
     this.buoyInstancedMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
       emissive: 0x22262e,
@@ -484,7 +460,6 @@ export class TrackGenerator {
       roughness: 0.24
     });
 
-    // Geometrías reutilizables
     this._boulderGeo = new THREE.DodecahedronGeometry(1, 0);
     this._treeTrunkGeo = createDetailedTrunkGeometry();
     this._treeCanopyGeo = createDetailedCanopyGeometry();
@@ -499,7 +474,6 @@ export class TrackGenerator {
     this._dummyObj = new THREE.Object3D();
     this._tmpTint = new THREE.Color();
 
-    // Colores reutilizables para _createBankMesh (cero asignaciones dentro de bucles)
     this._cWetSand = new THREE.Color(0x9e7d55);
     this._cGoldenSand = new THREE.Color(0xc8a474);
     this._cWarmRock = new THREE.Color(0x88674e);
@@ -629,7 +603,7 @@ export class TrackGenerator {
     }
 
     let centerX = 0;
-    let halfWidth = 36; // ~18% más estrecho que antes (72m en salida)
+    let halfWidth = 36;
 
     if (nodeIndex <= 1) {
       centerX = 0;
@@ -641,7 +615,6 @@ export class TrackGenerator {
       const rampIn = Math.min(1, (nodeIndex - 1) / 2.5);
       centerX = (macroCurve + microCurve) * rampIn;
 
-      // Canal más estrecho y desafiante (~55m a 83m totales, ~18% menos ancho)
       const wWave = Math.sin(t * 0.41 + 0.7) * 0.5 + Math.cos(t * 0.21) * 0.5;
       halfWidth = 34.5 + wWave * 6.8;
     }
@@ -804,7 +777,6 @@ export class TrackGenerator {
     const grassTransforms = [];
     const boulderTransforms = [];
 
-    // 1. Árboles multicapa (~40 por chunk, bosque costero frondoso optimizado)
     const treeSlotsPerSide = 22;
     for (let i = 0; i < treeSlotsPerSide; i++) {
       for (const side of [-1, 1]) {
@@ -825,7 +797,6 @@ export class TrackGenerator {
       }
     }
 
-    // 2. Matorrales costeros (~48 por chunk)
     const shrubSlotsPerSide = 26;
     for (let i = 0; i < shrubSlotsPerSide; i++) {
       for (const side of [-1, 1]) {
@@ -846,7 +817,6 @@ export class TrackGenerator {
       }
     }
 
-    // 3. Pasto animado estilo anime (~225 matas frondosas en 1 único InstancedMesh)
     const grassCountPerSide = 115;
     for (let i = 0; i < grassCountPerSide; i++) {
       for (const side of [-1, 1]) {
@@ -866,7 +836,6 @@ export class TrackGenerator {
       }
     }
 
-    // 4. Rocas costeras cálidas
     for (let i = 0; i < 6; i++) {
       for (const side of [-1, 1]) {
         const h1 = hash2D(chunkIndex * 19.3 + i, side * 17.3 + this.seed + 3.1);
@@ -996,7 +965,6 @@ export class TrackGenerator {
     const rightBank = this._createBankMesh(chunkIndex, 1);
     chunkGroup.add(leftBank, rightBank);
 
-    // Boyas de límite en InstancedMesh (4 draw calls totales por chunk en lugar de 24)
     const buoyCount = 3;
     const portBuoyData = [];
     const starboardBuoyData = [];
@@ -1040,7 +1008,6 @@ export class TrackGenerator {
       instancedMeshes
     };
 
-    // Posicionar boyas inicialmente
     this._updateChunkBuoys(chunkData, 0);
 
     this.activeChunks.set(chunkIndex, chunkData);

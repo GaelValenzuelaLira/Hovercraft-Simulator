@@ -1,14 +1,3 @@
-/**
- * main.js
- * Punto de entrada del Simulador de Aerodeslizador 3D.
- *
- * Coordina:
- * - Escena Three.js de atardecer cálido con sombras y pixelRatio optimizados.
- * - Pantalla de título viva (standby) con cámara orbital 360° continua y transición suave a juego.
- * - Sistema de cámaras alternables (Vista 3D <-> Vista Cenital).
- * - Lógica de integridad/daño, Game Over por tiempo o avería crítica y bucle principal sin asignaciones extra.
- */
-
 import * as THREE from 'three';
 import { I18n } from './core/I18n.js';
 import { InputManager } from './core/InputManager.js';
@@ -19,7 +8,7 @@ import { ObstaclesAndPickups } from './world/ObstaclesAndPickups.js';
 import { Hovercraft } from './entities/Hovercraft.js';
 import { HUD } from './ui/HUD.js';
 
-const INITIAL_TIME_SECONDS = 90; // 01:30
+const INITIAL_TIME_SECONDS = 90;
 const TARGET_POINTS = 100;
 const AERIAL_RING_POINTS = 250;
 const CLOCK_BONUS_SECONDS = 10;
@@ -42,14 +31,14 @@ function createSunsetSkyDome() {
       uHorizonGold: { value: new THREE.Color(0xffbe6b) },
       uSunDiscColor: { value: new THREE.Color(0xfff1cc) }
     },
-    vertexShader: /* glsl */ `
+    vertexShader: `
       varying vec3 vDir;
       void main() {
         vDir = normalize(position);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
-    fragmentShader: /* glsl */ `
+    fragmentShader: `
       uniform vec3 uSunDir;
       uniform vec3 uZenithColor;
       uniform vec3 uUpperMidColor;
@@ -101,7 +90,6 @@ class HovercraftSimulator {
   constructor() {
     this.container = document.getElementById('canvas-container');
 
-    // Estado del juego: 'start' (standby vivo orbital 360°) | 'playing' | 'gameover'
     this.gameState = 'start';
     this.score = 0;
     this.timeRemaining = INITIAL_TIME_SECONDS;
@@ -110,11 +98,10 @@ class HovercraftSimulator {
     this.targetsCollected = 0;
     this._furthestZ = -4;
 
-    // Cámara orbital 360° en standby y transición suave al iniciar juego
     this.cameraMode = '3d';
-    this._cameraBlend = 0; // 0 = 3D, 1 = Cenital
+    this._cameraBlend = 0;
     this._orbitAngle = -0.55;
-    this._entryTransition = 1; // 0 -> 1 al pasar de órbita standby a vista activa
+    this._entryTransition = 1;
     this._entryStartPos = new THREE.Vector3();
     this._entryStartTarget = new THREE.Vector3();
     this._entryStartFov = 54;
@@ -127,7 +114,6 @@ class HovercraftSimulator {
     this._camTargetTop = new THREE.Vector3(0, 0, -22);
     this._currentLookAt = new THREE.Vector3(0, 1.1, -4);
 
-    // Vectores temporales reutilizables (cero asignaciones por frame)
     this._desiredPos3D = new THREE.Vector3();
     this._desiredTarget3D = new THREE.Vector3();
     this._desiredPosTop = new THREE.Vector3();
@@ -150,7 +136,6 @@ class HovercraftSimulator {
       antialias: true,
       powerPreference: 'high-performance'
     });
-    // Limitar pixelRatio para fluidez constante en pantallas HiDPI / Retina
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -173,11 +158,9 @@ class HovercraftSimulator {
     this.skyDome = createSunsetSkyDome();
     this.scene.add(this.skyDome);
 
-    // Iluminación atmosférica cálida de atardecer
     const hemiLight = new THREE.HemisphereLight(0xffc394, 0x29445e, 1.35);
     this.scene.add(hemiLight);
 
-    // Sombras optimizadas (512x512 con frustum compacto alrededor del aerodeslizador)
     this.sunLight = new THREE.DirectionalLight(0xffb86c, 2.15);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(512, 512);
@@ -227,7 +210,6 @@ class HovercraftSimulator {
       onToggleMute: () => this.toggleMute()
     });
 
-    // Preparar mundo vivo inicial en estado Standby
     this.track.reset();
     this.hovercraft.reset();
     this.hud.setCameraMode(this.cameraMode);
@@ -250,7 +232,6 @@ class HovercraftSimulator {
     this._camShake = 0;
 
     if (startingFromStandby) {
-      // Transición fluida sin regenerar el mundo vivo ni provocar cortes visuales
       this._entryStartPos.copy(this.camera.position);
       this._entryStartTarget.copy(this._currentLookAt);
       this._entryStartFov = this.camera.fov;
@@ -262,7 +243,6 @@ class HovercraftSimulator {
       this._camPosTop.set(pos.x, 72, pos.z - 7);
       this._camTargetTop.set(pos.x, 0, pos.z - 24);
     } else {
-      // Reinicio completo tras Game Over (restablece mundo, integridad al 100% y limpia humo)
       this._entryTransition = 1;
       this.obstacles.clear();
       this.track.reset();
@@ -356,7 +336,6 @@ class HovercraftSimulator {
     const pos = this.hovercraft.position;
 
     if (this.gameState === 'start') {
-      // Cámara orbital 360° continua alrededor del aerodeslizador flotando en el agua
       this._orbitAngle = (this._orbitAngle + dt * 0.28) % (Math.PI * 2);
       const radius = 11.4;
       const elevation = 3.55 + Math.sin(this._orbitAngle * 1.5) * 0.45;
@@ -373,14 +352,12 @@ class HovercraftSimulator {
       return;
     }
 
-    // Mezcla suave entre cámara 3D (0) y Cenital (1)
     const targetBlend = this.cameraMode === 'topdown' ? 1 : 0;
     const blendStep = 1 - Math.exp(-5.5 * dt);
     this._cameraBlend += (targetBlend - this._cameraBlend) * blendStep;
     const b = this._cameraBlend;
     const smoothB = b * b * (3 - 2 * b);
 
-    // --- 1. Cámara Tercera Persona (3D) ---
     const yawDiff = Math.atan2(
       Math.sin(this.hovercraft.yaw - this._camHeading),
       Math.cos(this.hovercraft.yaw - this._camHeading)
@@ -392,8 +369,6 @@ class HovercraftSimulator {
     const camFwdZ = -Math.cos(this._camHeading);
 
     const speedRatio = Math.min(1.2, this.hovercraft.horizontalSpeed / 40);
-    // Cámara 3D más elevada e inclinada hacia adelante para encuadrar el aerodeslizador abajo
-    // y ofrecer amplia visibilidad anticipada de obstáculos, rampas y trazadas
     const distBehind = 11.4 + speedRatio * 1.4;
     const height3D = 7.2 + Math.max(0, pos.y - 0.5) * 0.5;
 
@@ -412,7 +387,6 @@ class HovercraftSimulator {
     this._camPos3D.lerp(this._desiredPos3D, posLerp3D);
     this._camTarget3D.lerp(this._desiredTarget3D, 1 - Math.exp(-11 * dt));
 
-    // --- 2. Cámara Cenital (Top-Down) ajustada al canal ligeramente más estrecho ---
     const trackAhead = this.track.getTrackInfoAtZ(pos.z - 26);
     this._desiredPosTop.set(
       THREE.MathUtils.lerp(pos.x, trackAhead.centerX, 0.35),
@@ -436,7 +410,6 @@ class HovercraftSimulator {
     const targetFovTop = 52;
     const activeFov = THREE.MathUtils.lerp(targetFov3D, targetFovTop, smoothB);
 
-    // Interpolación suave inicial desde la cámara orbital 360° hasta la vista de juego activa
     if (this._entryTransition < 1) {
       this._entryTransition = Math.min(1, this._entryTransition + dt / 1.05);
       const t = this._entryTransition;
@@ -484,7 +457,6 @@ class HovercraftSimulator {
       this.toggleMute();
     }
 
-    // --- Estado 'start' (Mundo vivo en espera con órbita 360°; controles bloqueados hasta Play / A / Enter) ---
     if (this.gameState === 'start') {
       if (inputState.confirmPressed) {
         this.startGame();
@@ -500,7 +472,6 @@ class HovercraftSimulator {
       return;
     }
 
-    // --- Estado 'gameover' ---
     if (this.gameState === 'gameover') {
       if (inputState.confirmPressed) {
         this.startGame();
@@ -516,7 +487,6 @@ class HovercraftSimulator {
       return;
     }
 
-    // --- Estado 'playing' ---
     if (inputState.cameraTogglePressed) {
       this.toggleCameraMode();
     }
@@ -538,7 +508,6 @@ class HovercraftSimulator {
       return;
     }
 
-    // Interacciones con objetivos, relojes, rampas, aros, corrientes y obstáculos
     const envState = this.obstacles.update(dt, this.elapsedTime, this.hovercraft, {
       onTargetCollected: () => {
         this.score += TARGET_POINTS;

@@ -1,14 +1,3 @@
-/**
- * AudioManager.js
- * Síntesis de audio 100% procedural con Web Audio API (sin archivos externos).
- *
- * Sintetiza en tiempo real:
- * - Motor / turbina del aerodeslizador sensible a velocidad y aceleración.
- * - Deslizamiento sobre agua y roce lateral al derrapar.
- * - Impulso de turbo, salto en rampa y salpicadura al caer al agua.
- * - Efectos limpios para objetivos, relojes, colisiones, cambio de cámara y fin de partida.
- */
-
 export class AudioManager {
   constructor() {
     this.ctx = null;
@@ -17,7 +6,6 @@ export class AudioManager {
     this.initialized = false;
     this.muted = false;
 
-    // Nodos continuos
     this._engineOsc = null;
     this._engineSubOsc = null;
     this._turbineOsc = null;
@@ -34,9 +22,6 @@ export class AudioManager {
     this._activeLoopVolume = 0;
   }
 
-  /**
-   * Inicializa o reanuda el AudioContext tras una interacción del usuario.
-   */
   init() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -68,10 +53,8 @@ export class AudioManager {
     this.compressor.connect(this.masterGain);
     this.masterGain.connect(ctx.destination);
 
-    // Buffer de ruido rosado/suave de 2.5s reutilizable para agua, derrape y salpicaduras
     this._noiseBuffer = this._createNoiseBuffer(2.5);
 
-    // --- 1. Motor / Turbina del Aerodeslizador ---
     this._engineFilter = ctx.createBiquadFilter();
     this._engineFilter.type = 'lowpass';
     this._engineFilter.frequency.value = 180;
@@ -97,7 +80,6 @@ export class AudioManager {
     this._engineFilter.connect(this._engineGain);
     this._engineGain.connect(this.compressor);
 
-    // Zumbido de aspas de la turbina trasera (agudo suave filtrado)
     const turbineFilter = ctx.createBiquadFilter();
     turbineFilter.type = 'bandpass';
     turbineFilter.frequency.value = 460;
@@ -119,7 +101,6 @@ export class AudioManager {
     this._engineSubOsc.start();
     this._turbineOsc.start();
 
-    // --- 2. Sonido continuo de deslizamiento sobre el agua ---
     const waterNoise = ctx.createBufferSource();
     waterNoise.buffer = this._noiseBuffer;
     waterNoise.loop = true;
@@ -137,7 +118,6 @@ export class AudioManager {
     this._waterGain.connect(this.compressor);
     waterNoise.start();
 
-    // --- 3. Capa dedicada para derrape lateral sobre agua ---
     const driftNoise = ctx.createBufferSource();
     driftNoise.buffer = this._noiseBuffer;
     driftNoise.loop = true;
@@ -162,7 +142,6 @@ export class AudioManager {
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = buffer.getChannelData(0);
 
-    // Ruido rosado aproximado (más orgánico para agua que ruido blanco puro)
     let b0 = 0;
     let b1 = 0;
     let b2 = 0;
@@ -188,9 +167,6 @@ export class AudioManager {
     return this.muted;
   }
 
-  /**
-   * Actualiza los sintetizadores continuos según el estado físico del aerodeslizador.
-   */
   updateContinuous({
     active = false,
     speedNorm = 0,
@@ -219,33 +195,26 @@ export class AudioManager {
     this._engineFilter.frequency.setTargetAtTime(160 + s * 390 + throttle * 180 + (turboActive ? 220 : 0), now, 0.07);
     this._engineGain.gain.setTargetAtTime(0.065 + s * 0.075 + throttle * 0.03, now, 0.08);
 
-    // Turbina trasera
     const turbineFreq = (135 + s * 195 + throttle * 45) * boostFreq;
     this._turbineOsc.frequency.setTargetAtTime(turbineFreq, now, 0.05);
     this._turbineFilter.frequency.setTargetAtTime(turbineFreq * 2.1, now, 0.06);
     this._turbineGain.gain.setTargetAtTime(0.018 + s * 0.038 + (turboActive ? 0.02 : 0), now, 0.08);
 
-    // Agua y deslizamiento (se atenúa casi por completo al saltar en el aire)
     const waterContact = isAirborne ? 0.05 : 1.0;
     const waterLevel = Math.min(0.2, (0.012 + s * 0.145) * waterContact);
     this._waterFilter.frequency.setTargetAtTime(380 + s * 860, now, 0.07);
     this._waterGain.gain.setTargetAtTime(waterLevel, now, 0.07);
 
-    // Derrape lateral
     const driftLevel = Math.min(0.24, driftIntensity * 0.22 * waterContact);
     this._driftFilter.frequency.setTargetAtTime(760 + driftIntensity * 950, now, 0.05);
     this._driftGain.gain.setTargetAtTime(driftLevel, now, 0.05);
   }
 
-  /**
-   * Impulso de turbo (pad o rampa).
-   */
   playTurbo() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // Barrido aerodinámico de ruido
     const src = ctx.createBufferSource();
     src.buffer = this._noiseBuffer;
 
@@ -267,7 +236,6 @@ export class AudioManager {
     src.start(now);
     src.stop(now + 0.9);
 
-    // Armónico ascendente sobrio
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(170, now);
@@ -284,9 +252,6 @@ export class AudioManager {
     osc.stop(now + 0.58);
   }
 
-  /**
-   * Salto al despegar de una rampa con turbo.
-   */
   playRampLaunch() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
@@ -315,16 +280,12 @@ export class AudioManager {
     this.playTurbo();
   }
 
-  /**
-   * Salpicadura al amerizar tras un salto.
-   */
   playSplash(intensity = 1) {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
     const power = Math.max(0.3, Math.min(1.4, intensity));
 
-    // Impacto grave sobre la superficie
     const thump = ctx.createOscillator();
     thump.type = 'sine';
     thump.frequency.setValueAtTime(125, now);
@@ -339,7 +300,6 @@ export class AudioManager {
     thump.start(now);
     thump.stop(now + 0.28);
 
-    // Espuma / rociado de agua
     const spray = ctx.createBufferSource();
     spray.buffer = this._noiseBuffer;
 
@@ -361,9 +321,6 @@ export class AudioManager {
     spray.stop(now + 0.52);
   }
 
-  /**
-   * Recolección de objetivo o aro aéreo.
-   */
   playTargetPickup(isAerialRing = false) {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
@@ -390,15 +347,11 @@ export class AudioManager {
     });
   }
 
-  /**
-   * Recolección de reloj (+tiempo): doble tic de cronómetro + acorde cristalino ascendente.
-   */
   playClockPickup() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // Doble tic sutil de cronómetro de precisión
     [0, 0.055].forEach((offset, idx) => {
       const t = now + offset;
       const tickOsc = ctx.createOscillator();
@@ -414,7 +367,6 @@ export class AudioManager {
       tickOsc.stop(t + 0.05);
     });
 
-    // Arpegio armónico ascendente propio de tiempo extra
     const notes = [659.25, 830.61, 987.77, 1318.51];
     notes.forEach((freq, idx) => {
       const start = now + 0.06 + idx * 0.065;
@@ -439,9 +391,6 @@ export class AudioManager {
     });
   }
 
-  /**
-   * Colisión con roca, boya u orilla.
-   */
   playCollision(intensity = 1) {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
@@ -462,7 +411,6 @@ export class AudioManager {
     osc.start(now);
     osc.stop(now + 0.24);
 
-    // Golpe seco amortiguado
     const noise = ctx.createBufferSource();
     noise.buffer = this._noiseBuffer;
 
@@ -481,9 +429,6 @@ export class AudioManager {
     noise.stop(now + 0.16);
   }
 
-  /**
-   * Clic táctil sutil al alternar cámara.
-   */
   playCameraSwitch() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
@@ -504,9 +449,6 @@ export class AudioManager {
     osc.stop(now + 0.065);
   }
 
-  /**
-   * Alerta sobria al entrar en daño crítico (<= 30% integridad).
-   */
   playDamageWarning() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
@@ -531,15 +473,11 @@ export class AudioManager {
     });
   }
 
-  /**
-   * Efecto de avería total cuando el aerodeslizador llega a 0% de integridad.
-   */
   playDestroyed() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // Impacto mecánico grave
     const thud = ctx.createOscillator();
     thud.type = 'sawtooth';
     thud.frequency.setValueAtTime(140, now);
@@ -560,7 +498,6 @@ export class AudioManager {
     thud.start(now);
     thud.stop(now + 0.62);
 
-    // Apagado descendente de la turbina + escape de vapor/humo
     const spinDown = ctx.createOscillator();
     spinDown.type = 'triangle';
     spinDown.frequency.setValueAtTime(320, now + 0.04);
@@ -593,9 +530,6 @@ export class AudioManager {
     hiss.stop(now + 0.92);
   }
 
-  /**
-   * Señal sobria de fin de partida.
-   */
   playGameOver() {
     if (!this.initialized || !this.ctx || this.muted) return;
     const ctx = this.ctx;

@@ -2,7 +2,7 @@
   "name": "simulador-aerodeslizador",
   "version": "1.0.0",
   "private": true,
-  "description": "Simulador web 3D de manejo de aerodeslizador con Three.js y estética Cupertino Dark Mode",
+  "description": "3D Hovercraft Simulator built with Three.js and Vite",
   "type": "module",
   "scripts": {
     "dev": "vite",
