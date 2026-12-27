@@ -84,9 +84,7 @@ Make sure **Node.js (LTS version, v18 or higher)** is installed on your machine:
 
 Clone the repository with Git (or click **Code -> Download ZIP** on GitHub and extract the folder):
 
-```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-```
+
 
 ### 3. Open the Project Folder in Your Terminal
 
