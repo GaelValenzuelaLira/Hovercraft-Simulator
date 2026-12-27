@@ -92,6 +92,8 @@ body {
   gap: 8px;
   height: 40px;
   padding: 0 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 13px;
@@ -392,6 +394,8 @@ body {
   gap: 8px;
   height: 40px;
   padding: 0 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -421,6 +425,8 @@ body {
 .kbd-hint {
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
