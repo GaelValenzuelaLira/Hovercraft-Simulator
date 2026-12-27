@@ -1,26 +1,39 @@
-# 3D Hovercraft Simulator
+<div align="center">
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%2F%20GLSL-000000?style=flat-square&logo=threedotjs&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Web Audio API](https://img.shields.io/badge/Web%20Audio%20API-Procedural%20SFX-2E7D32?style=flat-square)
-![Gamepad API](https://img.shields.io/badge/Gamepad%20API-Xbox%20Controller-107C10?style=flat-square&logo=xbox&logoColor=white)
+<h1>3D Hovercraft Simulator</h1>
 
-A real-time **3D web-based hovercraft driving simulator** featuring custom GLSL sunset water and wind shaders, arcade air-cushion drift physics, procedural Web Audio synthesis, bilingual UI (`ES / EN`), and simultaneous Keyboard + Xbox controller support — running directly in the browser with no external 3D models or audio files.
+<p>
+  <strong>Real-Time WebGL Simulator</strong> &nbsp;·&nbsp; <strong>Custom GLSL Shaders</strong> &nbsp;·&nbsp; <strong>Keyboard &amp; Xbox</strong>
+</p>
 
-![3D Hovercraft Simulator Gameplay Preview](assets/preview.png)
+<p>
+  <em>Arcade air-cushion drift physics, sunset water shaders, procedural Web Audio synthesis, and bilingual ES/EN UI — running directly in the browser with no external 3D models or audio files.</em>
+</p>
 
-## Table of Contents
+<p>
+  <img src="https://skillicons.dev/icons?i=html,css,js,threejs,vite&theme=dark" alt="HTML5, CSS3, JavaScript, Three.js, Vite" />
+</p>
 
-- [Purpose & Background](#purpose--background)
-- [How the Simulator Works (Gameplay Guide)](#how-the-simulator-works-gameplay-guide)
-- [Controls](#controls)
-- [Technologies Used](#technologies-used)
-- [Technical & Performance Highlights](#technical--performance-highlights)
-- [Project Structure](#project-structure)
-- [Getting Started (Step-by-Step)](#getting-started-step-by-step)
+<p>
+  <img src="https://flat.badgen.net/badge/Web%20Audio%20API/Procedural%20SFX/18181B?labelColor=27272A" alt="Web Audio API - Procedural SFX" />
+  <img src="https://flat.badgen.net/badge/Gamepad%20API/Xbox%20Controller/18181B?labelColor=27272A" alt="Gamepad API - Xbox Controller" />
+</p>
+
+<p>
+  <a href="#purpose--background">Purpose</a> &nbsp;·&nbsp;
+  <a href="#gameplay-guide">Gameplay</a> &nbsp;·&nbsp;
+  <a href="#controls">Controls</a> &nbsp;·&nbsp;
+  <a href="#technologies-used">Technologies</a> &nbsp;·&nbsp;
+  <a href="#technical--performance-highlights">Performance</a> &nbsp;·&nbsp;
+  <a href="#project-structure">Structure</a> &nbsp;·&nbsp;
+  <a href="#getting-started">Getting Started</a>
+</p>
+
+<br />
+
+<img src="assets/preview.png" alt="3D Hovercraft Simulator Gameplay Preview" width="100%" />
+
+</div>
 
 ---
 
@@ -30,11 +43,9 @@ This project was created for a **public expo showcase** as an interactive pre-dr
 
 Driving a hovercraft feels very different from driving a car: it floats on an air cushion with lateral momentum, drifts wide through turns, and has **no reverse gear**. Before stepping into our physical craft, expo visitors play this simulator first to safely practice steering, controlled drifting, forward-only braking, and obstacle avoidance in an engaging 3D coastal course.
 
----
+## Gameplay Guide
 
-## How the Simulator Works (Gameplay Guide)
-
-When the page loads, you start in a **live 3D standby mode**: the sunset sea, wind-swept hillsides, and floating hovercraft are already active while a 360° camera orbits the craft. Press **Play** (or `Enter` / Xbox `A`) to smoothly transition into the race.
+When the page loads, you start in a **live 3D standby mode**: the sunset sea, wind-swept hillsides, and floating hovercraft are already active while a 360° camera orbits the craft. Press **Play** (or <kbd>Enter</kbd> / Xbox <kbd>A</kbd>) to smoothly transition into the race.
 
 Each run begins with **01:30** on the countdown timer and **100% hull integrity**. Your goal is to travel as far as possible and rack up the highest score before either time runs out or hull integrity drops to `0%`.
 
@@ -54,10 +65,8 @@ Each run begins with **01:30** on the countdown timer and **100% hull integrity*
 * **Air-Cushion Drift Physics:** Hold the **Drift** button while steering to sharpen your turn angle and slide smoothly around river bends while keeping momentum high.
 * **No Reverse Gear (Realistic Constraint):** Holding **Brake** smoothly reduces speed down to `0 km/h` and **never** drives backward, mirroring the real hovercraft's propulsion behavior.
 * **Hull Integrity & Engine Smoke:** Hitting rocks, buoys, or riverbanks reduces integrity (with a ~0.5s grace cooldown per impact). Once damage reaches **50%**, dark smoke begins billowing from the rear turbine and thickens as damage worsens. Reaching `0%` integrity ends the run.
-* **Switchable Cameras (`V` / `Y`):** Smoothly blend at any moment between **3D View** (elevated chase view with dynamic turbo FOV) and **Top-Down View** (overhead look-ahead perspective).
+* **Switchable Cameras (<kbd>V</kbd> / <kbd>Y</kbd>):** Smoothly blend at any moment between **3D View** (elevated chase view with dynamic turbo FOV) and **Top-Down View** (overhead look-ahead perspective).
 * **Automatic Language Detection (`ES / EN`):** Automatically detects whether your PC/browser is set to Spanish or English on startup, with a live **`ES / EN`** toggle available on the title and Game Over screens.
-
----
 
 ## Controls
 
@@ -65,15 +74,13 @@ Keyboard and Xbox controller work **simultaneously** — plug in an Xbox control
 
 | Action | Keyboard | Xbox Controller |
 | :--- | :--- | :--- |
-| **Accelerate** | `W` or `Up Arrow` | `RT` (Right Trigger — analog) |
-| **Steer Left / Right** | `A` / `D` or `Left` / `Right Arrow` | `Left Stick` (horizontal, with deadzone) |
-| **Brake** *(slows to 0, no reverse)* | `S` or `Down Arrow` | `LT` (Left Trigger — analog) |
-| **Drift** | `Space` or `Shift` | `RB` (Right Bumper) |
-| **Switch Camera (3D / Top-Down)** | `V` | `Y` |
-| **Start / Restart** | `Enter` | `A` |
-| **Mute / Unmute Audio** | `M` | HUD Mute Button |
-
----
+| **Accelerate** | <kbd>W</kbd> or <kbd>↑</kbd> | <kbd>RT</kbd> *(analog)* |
+| **Steer Left / Right** | <kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> | <kbd>Left Stick</kbd> *(horizontal, with deadzone)* |
+| **Brake** *(slows to 0, no reverse)* | <kbd>S</kbd> or <kbd>↓</kbd> | <kbd>LT</kbd> *(analog)* |
+| **Drift** | <kbd>Space</kbd> or <kbd>Shift</kbd> | <kbd>RB</kbd> |
+| **Switch Camera (3D / Top-Down)** | <kbd>V</kbd> | <kbd>Y</kbd> |
+| **Start / Restart** | <kbd>Enter</kbd> | <kbd>A</kbd> |
+| **Mute / Unmute Audio** | <kbd>M</kbd> | HUD Mute Button |
 
 ## Technologies Used
 
@@ -90,8 +97,6 @@ This project is built with modern browser standards and a lightweight, zero-fram
 | **Gamepad API** | Native browser polling and event handling for Xbox controllers, supporting analog trigger curves, stick deadzones, and live connect/disconnect status detection. |
 | **Web Storage API (`localStorage`)** | Persists your all-time high score and preferred UI language (`ES` or `EN`) locally in the browser. |
 
----
-
 ## Technical & Performance Highlights
 
 * **Infinite Procedural Chunk Recycling:** The winding river, embankments, buoys, vegetation, ramps, and collectibles are generated segment-by-segment ahead of the craft and cleanly recycled behind it.
@@ -99,8 +104,6 @@ This project is built with modern browser standards and a lightweight, zero-fram
 * **Instanced Foliage & Buoys:** Hundreds of multi-layered trees, shrubs, swaying grass tufts, floating wind leaves, and navigation buoys are batched using `THREE.InstancedMesh` to minimize draw calls.
 * **Capped Pixel Ratio & Tight Shadow Frustum:** Caps renderer resolution at `Math.min(window.devicePixelRatio, 2)` and centers an optimized `512×512` directional shadow frustum tightly around the hovercraft.
 * **100% Procedural Assets:** Every 3D mesh, canvas texture (ramp arrows, clock dials, spray/smoke puffs), and sound effect is generated in code, making the repository compact and portable.
-
----
 
 ## Project Structure
 
@@ -128,9 +131,7 @@ This project is built with modern browser standards and a lightweight, zero-fram
         └── ObstaclesAndPickups.js   # Object-pooled ramps, breadcrumb paths, clocks & hazards
 ```
 
----
-
-## Getting Started (Step-by-Step)
+## Getting Started
 
 Follow these steps to download, install, and run the simulator locally on any computer.
 
@@ -160,7 +161,7 @@ Click the green **Code** button on GitHub to either:
 
 Navigate into the root folder of the project (the directory that contains `package.json`):
 
-* **Windows (Quick trick in File Explorer):** Open the project folder, press `Ctrl + L` in the address bar, type `cmd`, and press `Enter`.
+* **Windows (Quick trick in File Explorer):** Open the project folder, press <kbd>Ctrl</kbd> + <kbd>L</kbd> in the address bar, type `cmd`, and press <kbd>Enter</kbd>.
 * **Windows (Command Prompt / CMD):**
   ```cmd
   cd /d "path\to\project-folder"
@@ -199,11 +200,9 @@ Vite will print a local URL in the terminal, usually:
 1. Open **`http://localhost:5173/`** in any modern browser (Chrome, Edge, Firefox, or Safari).
 2. *(Optional)* Connect an **Xbox controller** via USB or Bluetooth and press any button so the browser activates it.
 3. *(Optional)* Switch between **ES** and **EN** on the title or Game Over screen (the simulator auto-detects your PC language on first launch).
-4. Click **Play** (or press `Enter` on keyboard / `A` on the Xbox controller) to start!
+4. Click **Play** (or press <kbd>Enter</kbd> on keyboard / <kbd>A</kbd> on the Xbox controller) to start!
 
-To stop the local server at any time, return to the terminal and press `Ctrl + C`.
-
----
+To stop the local server at any time, return to the terminal and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 
 ### Production Build (Optional)
 
@@ -213,3 +212,11 @@ To generate an optimized static production build in `dist/` and preview it local
 npm run build
 npm run preview
 ```
+
+---
+
+<div align="center">
+
+<p><em>Built with Three.js, custom GLSL shaders, and Vite — 100% procedural, directly in the browser.</em></p>
+
+</div>
